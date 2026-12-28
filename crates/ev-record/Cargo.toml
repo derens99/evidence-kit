@@ -1,0 +1,19 @@
+[package]
+name = "ev-record"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Redacted taint-tagged ATIF v2 telemetry sink, step replay/diff, OTel export, routing priors, and human-gated fact store"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+ev-contract.workspace = true
+ev-exec.workspace = true
+serde.workspace = true
+serde_json.workspace = true

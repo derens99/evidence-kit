@@ -1,0 +1,33 @@
+{
+  "schema_version": "0.1",
+  "id": "BUG-142",
+  "base_sha": "0123456789abcdef0123456789abcdef01234567",
+  "author_kind": "human",
+  "execution_mode": "black_box",
+  "visibility": "held_out",
+  "spec": {
+    "kind": "declarative_http_or_cli",
+    "comment": "Auto-executable proposals from P3a MUST use declarative DSL only.",
+    "argv": ["./target/debug/app", "price", "--coupon", "SAVE10"],
+    "stdin": "",
+    "expect_exit": 0,
+    "expect_stdout_contains": "total=90.00"
+  },
+  "controls": [
+    {
+      "id": "no-coupon",
+      "argv": ["./target/debug/app", "price"],
+      "expect_exit": 0,
+      "expect_stdout_contains": "total=100.00"
+    }
+  ],
+  "oracle_rules": {
+    "must_fail_on_base": true,
+    "must_pass_controls_on_base": true,
+    "repeat_count": 2,
+    "flaky_rerun_limit": 1,
+    "mutation_scope": "diff_only",
+    "min_changed_branch_coverage": 0.80,
+    "pbt_fixed_seed": 20261223
+  }
+}

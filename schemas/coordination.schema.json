@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evidence-kit.local/schemas/coordination.schema.json",
+  "title": "evidence-kit CoordinationBundle & TaskOwnershipAudit v0.1",
+  "type": "object",
+  "properties": {
+    "claims": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/task_claim" },
+      "default": []
+    },
+    "agreements": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/interface_agreement" },
+      "default": []
+    },
+    "messages": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/peer_message_summary" },
+      "default": []
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "untrusted_trust": {
+      "const": "untrusted_data",
+      "default": "untrusted_data"
+    },
+    "peer_message_kind": {
+      "type": "string",
+      "enum": ["ask", "reply", "ack", "note", "contract", "status", "other"]
+    },
+    "agreement_status": {
+      "type": "string",
+      "enum": ["proposed", "pending", "accepted", "rejected", "superseded"]
+    },
+    "peer_message_summary": {
+      "type": "object",
+      "required": ["message_id", "sender", "kind", "summary"],
+      "properties": {
+        "message_id": { "type": "string", "pattern": "\\S" },
+        "sender": { "type": "string", "pattern": "\\S" },
+        "recipient": { "type": ["string", "null"] },
+        "kind": { "$ref": "#/$defs/peer_message_kind" },
+        "thread_id": { "type": ["string", "null"] },
+        "timestamp": { "type": ["string", "null"] },
+        "summary": { "type": "string" },
+        "unresolved": { "type": "boolean", "default": false },
+        "trust": { "$ref": "#/$defs/untrusted_trust" }
+      },
+      "additionalProperties": false
+    },
+    "interface_agreement": {
+      "type": "object",
+      "required": ["agreement_id", "contract_name", "proposer", "status"],
+      "properties": {
+        "agreement_id": { "type": "string", "pattern": "\\S" },
+        "contract_name": { "type": "string", "pattern": "\\S" },
+        "proposer": { "type": "string", "pattern": "\\S" },
+        "counterparties": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "scope_paths": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "status": { "$ref": "#/$defs/agreement_status" },
+        "summary": { "type": "string", "default": "" },
+        "sha256": { "$ref": "cortex-kernel.schema.json#/$defs/nullable_sha256_hex" },
+        "updated_at": { "type": ["string", "null"] },
+        "trust": { "$ref": "#/$defs/untrusted_trust" }
+      },
+      "additionalProperties": false
+    },
+    "task_claim": {
+      "type": "object",
+      "required": ["task_id"],
+      "properties": {
+        "task_id": { "type": "string", "pattern": "\\S" },
+        "owner_actor_id": { "type": ["string", "null"] },
+        "verifier_actor_id": { "type": ["string", "null"] },
+        "paths": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "depends_on": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "agreement_ids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "trust": { "$ref": "#/$defs/untrusted_trust" }
+      },
+      "additionalProperties": false
+    },
+    "ownership_conflict": {
+      "type": "object",
+      "required": ["task_a", "task_b", "overlapping_patterns", "reason"],
+      "properties": {
+        "task_a": { "type": "string" },
+        "task_b": { "type": "string" },
+        "overlapping_patterns": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "reason": { "type": "string" },
+        "trust": { "$ref": "#/$defs/untrusted_trust" }
+      },
+      "additionalProperties": false
+    },
+    "coupling_hazard": {
+      "type": "object",
+      "required": ["task_a", "task_b", "source_path", "target_path", "relation"],
+      "properties": {
+        "task_a": { "type": "string" },
+        "task_b": { "type": "string" },
+        "source_path": { "type": "string" },
+        "target_path": { "type": "string" },
+        "relation": { "type": "string" },
+        "mitigated_by_agreement": { "type": "boolean", "default": false },
+        "trust": { "$ref": "#/$defs/untrusted_trust" }
+      },
+      "additionalProperties": false
+    },
+    "task_ownership_audit": {
+      "type": "object",
+      "required": ["dag_acyclic", "passed"],
+      "properties": {
+        "dag_acyclic": { "type": "boolean" },
+        "cycle_tasks": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "unknown_dependencies": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "default": []
+        },
+        "ownership_conflicts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ownership_conflict" },
+          "default": []
+        },
+        "coupling_hazards": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/coupling_hazard" },
+          "default": []
+        },
+        "blocking_agreements": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "self_certified_tasks": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "passed": { "type": "boolean" },
+        "trust": { "$ref": "#/$defs/untrusted_trust" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

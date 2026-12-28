@@ -1,0 +1,53 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/ev",
+    "crates/ev-contract",
+    "crates/ev-exec",
+    "crates/ev-tier0",
+    "crates/ev-assemble",
+    "crates/ev-oracle",
+    "crates/ev-review",
+    "crates/ev-record",
+    "crates/ev-loop",
+    "tests/adversarial",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.87"
+license = "Apache-2.0 OR MIT"
+authors = ["Deren S <20931708+derens99@users.noreply.github.com>"]
+repository = "https://github.com/derens99/evidence-kit"
+homepage = "https://github.com/derens99/evidence-kit"
+
+[workspace.dependencies]
+anyhow = "1.0"
+clap = { version = "4.5", features = ["derive"] }
+getrandom = "0.3"
+libc = "0.2"
+regex = "1.11"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+shlex = "2.0"
+tempfile = "3.20"
+thiserror = "2.0"
+toml = "0.8"
+walkdir = "2.5"
+
+ev = { version = "0.1.0", path = "crates/ev" }
+ev-contract = { version = "0.1.0", path = "crates/ev-contract" }
+ev-exec = { version = "0.1.0", path = "crates/ev-exec" }
+ev-tier0 = { version = "0.1.0", path = "crates/ev-tier0" }
+ev-assemble = { version = "0.1.0", path = "crates/ev-assemble" }
+ev-oracle = { version = "0.1.0", path = "crates/ev-oracle" }
+ev-review = { version = "0.1.0", path = "crates/ev-review" }
+ev-record = { version = "0.1.0", path = "crates/ev-record" }
+ev-loop = { version = "0.1.0", path = "crates/ev-loop" }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = "warn"

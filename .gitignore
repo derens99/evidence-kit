@@ -1,0 +1,8 @@
+/target
+/out
+/.ev-state
+*.swp
+.DS_Store
+.env
+.env.*
+!.env.example

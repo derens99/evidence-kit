@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evidence-kit.local/schemas/strategy.schema.json",
+  "title": "evidence-kit StrategyManifest v0.2",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "strategy_id",
+    "created_at",
+    "model_spec",
+    "verifier_tier",
+    "prompt_sha256",
+    "routing_policy"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.2" },
+    "strategy_id": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "parent_sha256": { "type": ["string", "null"], "pattern": "\\S" },
+    "created_at": { "type": "string", "pattern": "\\S" },
+    "model_spec": { "$ref": "cortex-kernel.schema.json#/$defs/model_spec" },
+    "verifier_tier": { "type": "string", "pattern": "\\S" },
+    "knobs": {
+      "type": "object",
+      "additionalProperties": true,
+      "default": {}
+    },
+    "prompt_sha256": { "type": "string", "pattern": "\\S" },
+    "routing_policy": { "type": "string", "pattern": "\\S" }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,113 @@
+name: evidence-kit Verify & Attest
+
+# Manual-only by default so initial repository setup does not automatically trigger Actions.
+# To enable automatic CI on pull requests and pushes to main, uncomment the triggers below:
+#   pull_request:
+#   push:
+#     branches: [main]
+on:
+  workflow_dispatch:
+    inputs:
+      attest:
+        description: "Generate a GitHub Artifact Attestation for the Linux evidence bundle"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.87.0"
+          components: rustfmt, clippy
+
+      - name: Install the pinned Linux sandbox
+        if: runner.os == 'Linux'
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --retry 3 -fsSL -o nono.tgz https://github.com/nolabs-ai/nono/releases/download/v0.84.0/nono-v0.84.0-x86_64-unknown-linux-gnu.tar.gz
+          echo "2d113ca50d83caf8c8ce3e04a7cc563c5a7e27056f591eaf44dc0d555baf7b85  nono.tgz" | sha256sum --check
+          tar xzf nono.tgz nono
+          sudo install -m 755 nono /usr/local/bin/nono
+          nono --version
+
+      - name: Check the workspace on the host
+        run: |
+          cargo fmt --all --check
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo test --locked --workspace
+          cargo build --locked -p ev -p ev-assemble
+
+      - name: Verify the committed change
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+          EV_CI_POLICY: ${{ vars.EV_CI_POLICY || 'policy.ci-linux.toml' }}
+        run: |
+          if [[ -z "$BASE" || "$BASE" == 0000000000000000000000000000000000000000 ]]; then
+            BASE=$(git rev-parse --verify "$CANDIDATE^" 2>/dev/null || echo "$CANDIDATE")
+          fi
+          policy=policy.toml
+          if [[ "$RUNNER_OS" == Linux ]]; then policy="$EV_CI_POLICY"; fi
+          ./target/debug/ev verify --base "$BASE" --candidate "$CANDIDATE" \
+            --policy "$policy" --out-dir "$RUNNER_TEMP/ev-out"
+          ./target/debug/ev-assemble --verify "$RUNNER_TEMP/ev-out/evidence.json" \
+            --expected-base-tree "$(git rev-parse "$BASE^{tree}")" \
+            --expected-candidate-tree "$(git rev-parse "$CANDIDATE^{tree}")"
+
+      - name: Preserve evidence including blocked and incomplete reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ matrix.os }}
+          path: ${{ runner.temp }}/ev-out/
+          if-no-files-found: warn
+
+  attest:
+    needs: verify
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.attest == true)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      security-events: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: evidence-ubuntu-latest
+          path: ev-out
+      - uses: actions/attest@v4
+        with:
+          subject-path: ev-out/evidence.json
+      - uses: sigstore/cosign-installer@v3
+        if: vars.ENABLE_COSIGN_DSSE == 'true'
+      - name: Optional cosign signature
+        if: vars.ENABLE_COSIGN_DSSE == 'true'
+        run: cosign sign-blob --yes --bundle ev-out/evidence.sigstore.json ev-out/evidence.json
+      - uses: actions/upload-artifact@v4
+        if: vars.ENABLE_COSIGN_DSSE == 'true'
+        with:
+          name: evidence-signature
+          path: ev-out/evidence.sigstore.json
+      - name: Publish available SARIF findings
+        if: vars.EV_UPLOAD_SARIF == 'true'
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ev-out/artifacts/findings.sarif

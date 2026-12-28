@@ -1,0 +1,23 @@
+[package]
+name = "ev-adversarial"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Adversarial red-team and cross-crate library integration tests for evidence-kit"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+ev = { version = "0.1.0", path = "../../crates/ev" }
+ev-assemble.workspace = true
+ev-contract.workspace = true
+ev-exec.workspace = true
+ev-oracle.workspace = true
+ev-record.workspace = true
+ev-tier0.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true

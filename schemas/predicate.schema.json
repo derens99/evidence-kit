@@ -1,0 +1,388 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evidence-kit.local/schemas/predicate.schema.json",
+  "title": "in-toto evidence-kit predicate v0.1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "min_reader_version",
+    "binding",
+    "execution",
+    "required_checks",
+    "coverage",
+    "unknowns",
+    "roi",
+    "predicate_digest"
+  ],
+  "if": {
+    "required": ["findings_sarif_ref"],
+    "properties": { "findings_sarif_ref": { "type": "string" } }
+  },
+  "then": { "required": ["findings_sarif_digest"] },
+  "else": { "not": { "required": ["findings_sarif_digest"] } },
+  "properties": {
+    "impact": {
+      "type": "object",
+      "required": [
+        "languages",
+        "frameworks",
+        "packages",
+        "changed",
+        "downstream",
+        "unmapped",
+        "scope",
+        "selected_files",
+        "command",
+        "trust",
+        "mode",
+        "available_files",
+        "reason",
+        "classification",
+        "baseline",
+        "candidate"
+      ],
+      "properties": {
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "frameworks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "downstream": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unmapped": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "selected_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "command": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "trust": {
+          "const": "untrusted_data"
+        },
+        "mode": {
+          "enum": [
+            "fixed",
+            "full",
+            "focused",
+            "unavailable"
+          ]
+        },
+        "available_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reason": {
+          "type": "string"
+        },
+        "classification": {
+          "type": "string"
+        },
+        "baseline": {
+          "$ref": "#/$defs/observation"
+        },
+        "candidate": {
+          "$ref": "#/$defs/observation"
+        }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "required": ["source", "excluded_path_count"],
+      "properties": {
+        "source": { "enum": ["committed", "staged"] },
+        "excluded_path_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "schema_version": { "const": "0.1" },
+    "min_reader_version": { "type": "string" },
+    "binding": {
+      "type": "object",
+      "required": [
+        "run_id",
+        "nonce",
+        "created_at",
+        "ttl_seconds",
+        "base_tree_hash",
+        "candidate_tree_hash",
+        "submodule_pins_digest",
+        "policy_digest",
+        "toolchain_digest",
+        "harness_digest",
+        "audit_digest"
+      ],
+      "properties": {
+        "run_id": { "type": "string", "minLength": 1 },
+        "nonce": { "$ref": "#/$defs/sha256_hex" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "ttl_seconds": { "type": "integer", "minimum": 1 },
+        "revocation_ref": { "type": ["string", "null"] },
+        "base_tree_hash": { "$ref": "#/$defs/git_sha" },
+        "candidate_tree_hash": { "$ref": "#/$defs/git_sha" },
+        "submodule_pins_digest": { "$ref": "#/$defs/sha256_hex" },
+        "policy_digest": { "$ref": "#/$defs/sha256_hex" },
+        "repro_digest": { "$ref": "#/$defs/nullable_sha256_hex" },
+        "env_digest": { "$ref": "#/$defs/nullable_sha256_hex" },
+        "toolchain_digest": { "$ref": "#/$defs/sha256_hex" },
+        "harness_digest": { "$ref": "#/$defs/sha256_hex" },
+        "audit_digest": { "$ref": "#/$defs/sha256_hex" },
+        "env_diff_digest": { "$ref": "#/$defs/nullable_sha256_hex" },
+        "trace_digest": { "$ref": "#/$defs/nullable_sha256_hex" }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "required": ["sandbox_mode", "resource_limits", "workflow_state", "aggregate_verdict"],
+      "properties": {
+        "sandbox_mode": { "type": "string" },
+        "resource_limits": { "enum": ["enforced", "unenforced"] },
+        "workflow_state": { "enum": ["complete", "awaiting_human", "budget_tripped", "aborted"] },
+        "aggregate_verdict": { "enum": ["verified", "incomplete", "blocked"] }
+      }
+    },
+    "required_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "tier", "required", "status", "exit_code", "assurance"],
+        "properties": {
+          "id": { "type": "string" },
+          "tier": { "type": "integer", "minimum": 0, "maximum": 2 },
+          "required": { "type": "boolean" },
+          "status": {
+            "enum": [
+              "pass",
+              "failed",
+              "inconclusive",
+              "policy_denied",
+              "error",
+              "declined",
+              "not_run",
+              "harness_modified",
+              "timeout"
+            ]
+          },
+          "exit_code": { "enum": [0, 10, 20, 30, 40, 50, 60] },
+          "assurance": {
+            "enum": [
+              "deterministic",
+              "black_box_separate_process",
+              "best_effort_in_process",
+              "formal_proof"
+            ]
+          },
+          "detail": { "type": ["string", "null"] },
+          "duration_ms": { "type": ["integer", "null"], "minimum": 0 }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": ["changed_lines", "covered_changed_lines", "uncovered_branches"],
+      "properties": {
+        "changed_lines": { "type": "integer", "minimum": 0 },
+        "covered_changed_lines": { "type": "integer", "minimum": 0 },
+        "uncovered_branches": { "type": "array", "items": { "type": "string" } },
+        "mutants_killed": { "type": ["integer", "null"], "minimum": 0 },
+        "mutants_survived": { "type": ["integer", "null"], "minimum": 0 },
+        "mutants_equivalent_or_inconclusive": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "findings_sarif_ref": { "enum": ["artifacts/findings.sarif", null] },
+    "findings_sarif_digest": { "$ref": "#/$defs/sha256_hex" },
+    "agent_trace_ref": { "type": ["string", "null"] },
+    "challenge_comparison": { "type": ["object", "null"] },
+    "unknowns": { "type": "array", "items": { "type": "string" } },
+    "roi": {
+      "type": "object",
+      "properties": {
+        "wall_clock_ms": {
+          "type": "object",
+          "properties": {
+            "tier0": { "type": "integer", "minimum": 0 },
+            "tier1": { "type": "integer", "minimum": 0 },
+            "tier2": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "billed_usd": { "type": ["number", "null"], "minimum": 0 },
+        "human_review_minutes": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "predicate_digest": { "$ref": "#/$defs/sha256_hex" }
+  },
+  "$defs": {
+    "observation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "exit_code",
+        "duration_ms",
+        "tests",
+        "failures",
+        "locations",
+        "issue"
+      ],
+      "properties": {
+        "exit_code": {
+          "enum": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60
+          ]
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tests": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "failures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "locations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "issue": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "sha256_hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nullable_sha256_hex": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sha1_hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "git_sha": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "subject": {
+      "type": "object",
+      "required": ["name", "digest"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "digest": {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "git_tree": { "$ref": "#/$defs/git_sha" },
+            "sha1": { "$ref": "#/$defs/sha1_hex" },
+            "sha256": { "$ref": "#/$defs/sha256_hex" }
+          },
+          "anyOf": [
+            { "required": ["git_tree"] },
+            { "required": ["sha1"] },
+            { "required": ["sha256"] }
+          ],
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "binding_ref": {
+      "type": "object",
+      "required": [
+        "run_id",
+        "nonce",
+        "base_tree_hash",
+        "candidate_tree_hash",
+        "policy_digest",
+        "harness_digest"
+      ],
+      "properties": {
+        "run_id": { "type": "string", "minLength": 1 },
+        "nonce": { "$ref": "#/$defs/sha256_hex" },
+        "base_tree_hash": { "$ref": "#/$defs/git_sha" },
+        "candidate_tree_hash": { "$ref": "#/$defs/git_sha" },
+        "policy_digest": { "$ref": "#/$defs/sha256_hex" },
+        "repro_digest": { "$ref": "#/$defs/nullable_sha256_hex" },
+        "harness_digest": { "$ref": "#/$defs/sha256_hex" },
+        "submodule_pins_digest": { "$ref": "#/$defs/nullable_sha256_hex" },
+        "env_digest": { "$ref": "#/$defs/nullable_sha256_hex" },
+        "toolchain_digest": { "$ref": "#/$defs/nullable_sha256_hex" },
+        "audit_digest": { "$ref": "#/$defs/nullable_sha256_hex" },
+        "env_diff_digest": { "$ref": "#/$defs/nullable_sha256_hex" },
+        "trace_digest": { "$ref": "#/$defs/nullable_sha256_hex" }
+      }
+    },
+    "statement": {
+      "type": "object",
+      "required": ["_type", "subject", "predicateType", "predicate"],
+      "properties": {
+        "_type": { "const": "https://in-toto.io/Statement/v1" },
+        "subject": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/subject" }
+        },
+        "predicateType": { "const": "https://evidence-kit.local/evidence/v0.1" },
+        "predicate": { "$ref": "#" }
+      }
+    }
+  }
+}

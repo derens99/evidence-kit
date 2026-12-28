@@ -1,0 +1,2 @@
+# osv-scanner configuration for evidence-kit
+# Run: osv-scanner scan source --config osv-scanner.toml --lockfile Cargo.lock

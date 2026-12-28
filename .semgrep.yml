@@ -1,0 +1,24 @@
+rules:
+  - id: ev-no-unsafe-rust
+    patterns:
+      - pattern: unsafe { ... }
+    message: "evidence-kit workspace forbids unsafe blocks (unsafe_code = deny)."
+    languages: [rust]
+    severity: ERROR
+
+  - id: ev-no-shell-exec
+    pattern: Command::new("sh")
+    message: "Avoid spawning raw shell interpreters; pass explicit argv arrays."
+    languages: [rust]
+    severity: ERROR
+
+  - id: ev-no-loopback-wildcard
+    pattern-regex: 'allow_loopback_wildcard\s*=\s*true'
+    message: "network.allow_loopback_wildcard must remain false."
+    languages: [generic]
+    paths:
+      include:
+        - "*.toml"
+      exclude:
+        - "schemas/fixtures/invalid-*.toml"
+    severity: ERROR

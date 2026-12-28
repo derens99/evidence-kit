@@ -1,0 +1,33 @@
+{
+  "kind": "fact",
+  "valid_from": "2026-12-27T00:00:00Z",
+  "valid_to": null,
+  "ingested_at": "2026-12-27T00:01:00Z",
+  "superseded_by": null,
+  "trust": "human_approved",
+  "model_spec": {
+    "provider": "anthropic",
+    "model_id": "claude-sonnet-4-5",
+    "snapshot_date": "2026-12-01",
+    "effort": "high",
+    "rate_card_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "cache_discount_ratio": 0.1
+  },
+  "repo_scope": "evidence-kit",
+  "scope_level": "repo",
+  "causal_claim": true,
+  "interventional_trial_ref": "trial-2026-12-27-01",
+  "evidence_ref": "01JGOLDEN",
+  "invalidation_rules": [
+    {
+      "trigger": {
+        "kind": "path_glob",
+        "value": "crates/ev-contract/**"
+      },
+      "action": "re_verify"
+    }
+  ],
+  "ttl_at": null,
+  "content": "Pinning policy.toml and repro.json to base_sha prevents candidate harness tampering.",
+  "anchor_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+}

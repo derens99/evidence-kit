@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evidence-kit.local/schemas/memory-entry.schema.json",
+  "title": "evidence-kit MemoryEntry v0.2",
+  "type": "object",
+  "required": [
+    "kind",
+    "valid_from",
+    "ingested_at",
+    "trust",
+    "repo_scope",
+    "scope_level",
+    "content"
+  ],
+  "properties": {
+    "kind": { "$ref": "cortex-kernel.schema.json#/$defs/memory_kind" },
+    "valid_from": { "type": "string", "pattern": "\\S" },
+    "valid_to": { "type": ["string", "null"] },
+    "ingested_at": { "type": "string", "pattern": "\\S" },
+    "superseded_by": { "type": ["string", "null"] },
+    "trust": { "$ref": "cortex-kernel.schema.json#/$defs/trust_level" },
+    "model_spec": {
+      "oneOf": [
+        { "$ref": "cortex-kernel.schema.json#/$defs/model_spec" },
+        { "type": "null" }
+      ]
+    },
+    "repo_scope": { "type": "string" },
+    "scope_level": { "type": "string" },
+    "causal_claim": { "type": "boolean", "default": false },
+    "interventional_trial_ref": { "type": ["string", "null"] },
+    "evidence_ref": { "type": ["string", "null"] },
+    "invalidation_rules": {
+      "type": "array",
+      "items": { "$ref": "cortex-kernel.schema.json#/$defs/invalidation_rule" },
+      "default": []
+    },
+    "ttl_at": { "type": ["string", "null"] },
+    "content": { "type": "string", "pattern": "\\S" },
+    "anchor_sha256": { "$ref": "cortex-kernel.schema.json#/$defs/nullable_sha256_hex" }
+  },
+  "if": {
+    "properties": {
+      "causal_claim": { "const": true }
+    },
+    "required": ["causal_claim"]
+  },
+  "then": {
+    "required": ["interventional_trial_ref"],
+    "properties": {
+      "interventional_trial_ref": { "type": "string", "pattern": "\\S" }
+    }
+  },
+  "additionalProperties": false
+}

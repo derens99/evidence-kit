@@ -1,0 +1,10 @@
+{
+  "split_id": "val-core-01",
+  "kind": "val",
+  "corpus_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "access_budget": 10,
+  "access_count": 2,
+  "retired_at": null,
+  "contamination_risk": "low",
+  "repos": ["evidence-kit"]
+}

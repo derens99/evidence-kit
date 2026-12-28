@@ -1,0 +1,20 @@
+[package]
+name = "ev-tier0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Tier 0-fast offline verification checks (harness-diff, secret-diff, lockfile-diff, Semgrep) and isolated osv-scanner fetcher for evidence-kit"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+ev-contract.workspace = true
+ev-exec.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true

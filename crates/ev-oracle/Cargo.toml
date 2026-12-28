@@ -1,0 +1,21 @@
+[package]
+name = "ev-oracle"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Pure Plan-as-Data Tier 1/2 verification oracle (repro planning/grading, flaky quarantine, impact discovery, mutation/PBT planning) for evidence-kit"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+ev-contract.workspace = true
+ev-exec.workspace = true
+ev-tier0.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true

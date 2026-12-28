@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evidence-kit.local/schemas/repro.schema.json",
+  "title": "evidence-kit repro.json schema v0.1",
+  "type": "object",
+  "required": ["schema_version", "id", "base_sha", "author_kind", "execution_mode", "visibility", "spec"],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "id": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "base_sha": { "type": "string", "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$" },
+    "author_kind": { "enum": ["human", "llm", "ci"] },
+    "execution_mode": { "enum": ["black_box", "in_process"] },
+    "visibility": { "enum": ["public", "held_out"] },
+    "spec": {
+      "type": "object",
+      "required": ["kind", "argv", "expect_exit"],
+      "properties": {
+        "kind": { "enum": ["declarative_http_or_cli", "shell"] },
+        "comment": { "type": "string" },
+        "argv": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "stdin": { "type": "string" },
+        "expect_exit": { "type": "integer" },
+        "expect_stdout_contains": { "type": "string" },
+        "expect_stderr_contains": { "type": "string" }
+      }
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "argv", "expect_exit"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "pattern": "\\S" },
+          "argv": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "stdin": { "type": "string" },
+          "expect_exit": { "type": "integer" },
+          "expect_stdout_contains": { "type": "string" },
+          "expect_stderr_contains": { "type": "string" }
+        }
+      }
+    },
+    "oracle_rules": {
+      "type": "object",
+      "properties": {
+        "must_fail_on_base": { "type": "boolean" },
+        "must_pass_controls_on_base": { "type": "boolean" },
+        "repeat_count": { "type": "integer", "minimum": 1 },
+        "flaky_rerun_limit": { "type": "integer", "minimum": 0 },
+        "mutation_scope": { "enum": ["diff_only", "full", "none"] },
+        "min_changed_branch_coverage": { "type": "number", "minimum": 0, "maximum": 1 },
+        "pbt_fixed_seed": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    }
+  }
+}

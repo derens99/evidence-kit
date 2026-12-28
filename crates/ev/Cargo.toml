@@ -1,0 +1,27 @@
+[package]
+name = "ev"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Host verification control CLI and library orchestrating ev-tier0, ev-oracle, ev-assemble, ev-review, and ev-loop"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+ev-contract.workspace = true
+ev-exec.workspace = true
+ev-tier0.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ev-assemble.workspace = true
+ev-oracle.workspace = true
+ev-review.workspace = true
+ev-loop.workspace = true
+tempfile.workspace = true
+toml.workspace = true
+shlex.workspace = true

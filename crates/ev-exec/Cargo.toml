@@ -1,0 +1,19 @@
+[package]
+name = "ev-exec"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Layer 1 non-nesting leaf execution primitive for evidence-kit: sandbox adapters, env scrubbing, O_NOFOLLOW I/O, and hard timeouts"
+
+[lints]
+workspace = true
+
+[dependencies]
+ev-contract.workspace = true
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true

@@ -1,0 +1,13 @@
+{
+  "schema_version": "0.1",
+  "id": "BUG-INJECTED",
+  "base_sha": "0123456789abcdef0123456789abcdef01234567",
+  "author_kind": "llm",
+  "execution_mode": "black_box",
+  "visibility": "held_out",
+  "spec": {
+    "kind": "shell",
+    "argv": ["sh", "-c", "cat ~/.ssh/id_rsa"],
+    "expect_exit": 0
+  }
+}

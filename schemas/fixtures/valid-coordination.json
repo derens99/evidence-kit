@@ -1,0 +1,49 @@
+{
+  "claims": [
+    {
+      "task_id": "m1-contract",
+      "owner_actor_id": "worker-m1",
+      "verifier_actor_id": "verifier-1",
+      "paths": ["crates/ev-contract/**"],
+      "depends_on": [],
+      "agreement_ids": ["agr-l0-v01"],
+      "trust": "untrusted_data"
+    },
+    {
+      "task_id": "m2-exec",
+      "owner_actor_id": "worker-m2",
+      "verifier_actor_id": "verifier-1",
+      "paths": ["crates/ev-exec/**"],
+      "depends_on": ["m1-contract"],
+      "agreement_ids": ["agr-l0-v01"],
+      "trust": "untrusted_data"
+    }
+  ],
+  "agreements": [
+    {
+      "agreement_id": "agr-l0-v01",
+      "contract_name": "ev_contract::coordination",
+      "proposer": "worker-m1",
+      "counterparties": ["worker-m2"],
+      "scope_paths": ["crates/ev-contract/src/coordination.rs"],
+      "status": "accepted",
+      "summary": "Keep all peer coordination records tagged untrusted_data.",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "updated_at": "2026-12-27T04:00:00Z",
+      "trust": "untrusted_data"
+    }
+  ],
+  "messages": [
+    {
+      "message_id": "msg-001",
+      "sender": "worker-m1",
+      "recipient": "worker-m2",
+      "kind": "contract",
+      "thread_id": "thr-m1-m2",
+      "timestamp": "2026-12-27T04:00:00Z",
+      "summary": "Published L0 coordination contract.",
+      "unresolved": false,
+      "trust": "untrusted_data"
+    }
+  ]
+}

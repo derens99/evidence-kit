@@ -1,0 +1,21 @@
+schema_version = "0.1"
+profile = "default-offline"
+
+[sandbox]
+backend = "seatbelt"
+allow_unsafe_no_sandbox = false
+fail_on_missing_cgroups = false
+
+[network]
+worker_egress = "deny"
+allow_loopback_wildcard = false
+
+[required_checks]
+tier0_harness_diff = true
+tier0_secret_diff = true
+tier0_lockfile_diff = true
+tier1_repro = false
+tier1_affected_tests = true
+tier2_mutation = false
+tier2_sast_codeql = false
+tier2_live_registry = false

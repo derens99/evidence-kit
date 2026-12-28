@@ -1,0 +1,64 @@
+# Base-pinned policy.toml for evidence-kit dogfooding itself.
+schema_version = "0.1"
+profile = "default-offline"
+
+# Runner integration tests run separately on the host to avoid nested sandboxes.
+test_argv = ["cargo", "test", "--locked", "--workspace", "--lib", "--exclude", "ev-exec"]
+
+[sandbox]
+backend = "seatbelt"
+allow_unsafe_no_sandbox = false
+fail_on_missing_cgroups = false
+
+[fs]
+read_only_subroots = []
+writable_overlays = ["checkout", "private_tmp"]
+forbidden_dotfiles = [
+  "~/.ssh",
+  "~/.aws",
+  "~/.config/gcloud",
+  "~/.cargo/credentials.toml",
+  "~/.npmrc",
+  "~/.pypirc",
+  "~/.netrc",
+  "~/.swarm",
+]
+
+[env]
+allow = ["PATH", "HOME", "TMPDIR", "LANG", "LC_ALL", "TERM"]
+
+[network]
+worker_egress = "deny"
+allow_loopback_wildcard = false
+online_fetcher_hosts = ["pypi.org", "registry.npmjs.org", "crates.io", "api.osv.dev"]
+
+[model_egress]
+allow_external_llm = false
+allowed_providers = []
+redact_secrets = true
+max_prompt_bytes = 262144
+deny_paths = [".env*", "**/*.pem", "**/*.key", "secrets/**"]
+
+[budgets]
+tier0_timeout_s = 5
+tier1_timeout_s = 120
+tier2_timeout_s = 300
+max_retries = 2
+max_mutants = 40
+pbt_seed_timeout_s = 30
+max_total_usd = 2.00
+max_artifact_bytes = 1048576
+
+[required_checks]
+tier0_harness_diff = true
+tier0_secret_diff = true
+tier0_lockfile_diff = true
+tier1_repro = false
+tier1_affected_tests = true
+tier2_mutation = false
+tier2_sast_codeql = false
+tier2_live_registry = false
+
+[harness]
+use_default_globs = true
+extra_globs = []

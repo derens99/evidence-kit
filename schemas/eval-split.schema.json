@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evidence-kit.local/schemas/eval-split.schema.json",
+  "title": "evidence-kit EvalSplit v0.2",
+  "type": "object",
+  "required": [
+    "split_id",
+    "kind",
+    "corpus_sha256",
+    "access_budget",
+    "access_count",
+    "contamination_risk"
+  ],
+  "properties": {
+    "split_id": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "kind": { "$ref": "cortex-kernel.schema.json#/$defs/eval_split_kind" },
+    "corpus_sha256": { "type": "string", "pattern": "\\S" },
+    "access_budget": { "type": "integer", "minimum": 0 },
+    "access_count": { "type": "integer", "minimum": 0 },
+    "retired_at": { "type": ["string", "null"] },
+    "contamination_risk": { "type": "string", "pattern": "\\S" },
+    "repos": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    }
+  },
+  "additionalProperties": false
+}

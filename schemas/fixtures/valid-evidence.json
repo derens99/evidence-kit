@@ -1,0 +1,85 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "git-tree://candidate",
+      "digest": {
+        "git_tree": "2222222222222222222222222222222222222222",
+        "sha1": "2222222222222222222222222222222222222222"
+      }
+    }
+  ],
+  "predicateType": "https://evidence-kit.local/evidence/v0.1",
+  "predicate": {
+    "schema_version": "0.1",
+    "min_reader_version": "0.1",
+    "binding": {
+      "run_id": "01JGOLDEN",
+      "nonce": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "created_at": "2026-12-27T04:00:00Z",
+      "ttl_seconds": 604800,
+      "revocation_ref": null,
+      "base_tree_hash": "1111111111111111111111111111111111111111",
+      "candidate_tree_hash": "2222222222222222222222222222222222222222",
+      "submodule_pins_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "policy_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+      "repro_digest": null,
+      "env_digest": null,
+      "toolchain_digest": "4444444444444444444444444444444444444444444444444444444444444444",
+      "harness_digest": "5555555555555555555555555555555555555555555555555555555555555555",
+      "audit_digest": "6666666666666666666666666666666666666666666666666666666666666666",
+      "env_diff_digest": null,
+      "trace_digest": null
+    },
+    "execution": {
+      "sandbox_mode": "seatbelt",
+      "resource_limits": "enforced",
+      "workflow_state": "complete",
+      "aggregate_verdict": "verified"
+    },
+    "required_checks": [
+      {
+        "id": "tier0_harness_diff",
+        "tier": 0,
+        "required": true,
+        "status": "pass",
+        "exit_code": 0,
+        "assurance": "deterministic",
+        "detail": null,
+        "duration_ms": 12
+      },
+      {
+        "id": "tier1_affected_tests",
+        "tier": 1,
+        "required": true,
+        "status": "pass",
+        "exit_code": 0,
+        "assurance": "black_box_separate_process",
+        "detail": null,
+        "duration_ms": 140
+      }
+    ],
+    "coverage": {
+      "changed_lines": 12,
+      "covered_changed_lines": 12,
+      "uncovered_branches": [],
+      "mutants_killed": null,
+      "mutants_survived": null,
+      "mutants_equivalent_or_inconclusive": null
+    },
+    "findings_sarif_ref": null,
+    "agent_trace_ref": null,
+    "challenge_comparison": null,
+    "unknowns": [],
+    "roi": {
+      "wall_clock_ms": {
+        "tier0": 12,
+        "tier1": 140,
+        "tier2": 0
+      },
+      "billed_usd": null,
+      "human_review_minutes": null
+    },
+    "predicate_digest": "b2640ade4a4b48f243ccf8982d3f28c939337221044fd90490c3ff81d995e309"
+  }
+}

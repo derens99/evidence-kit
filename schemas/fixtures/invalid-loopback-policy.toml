@@ -1,0 +1,3 @@
+schema_version = "0.1"
+[network]
+allow_loopback_wildcard = true

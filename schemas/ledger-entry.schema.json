@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evidence-kit.local/schemas/ledger-entry.schema.json",
+  "title": "evidence-kit RunLedgerEntry v0.2",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "job",
+    "recorded_at",
+    "model_spec",
+    "token_breakdown",
+    "cost_usd",
+    "rate_card_verified",
+    "wall_s",
+    "human_review_minutes",
+    "exit_code",
+    "trust",
+    "trust_domain",
+    "assurance_level",
+    "strategy_sha256",
+    "eval_split_id",
+    "budget_ref"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.2" },
+    "run_id": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "parent_run_id": { "type": ["string", "null"] },
+    "job": { "type": "string", "pattern": "\\S" },
+    "recorded_at": { "type": "string", "pattern": "\\S" },
+    "model_spec": { "$ref": "cortex-kernel.schema.json#/$defs/model_spec" },
+    "token_breakdown": { "$ref": "cortex-kernel.schema.json#/$defs/token_breakdown" },
+    "cost_usd": { "type": "number", "minimum": 0 },
+    "rate_card_verified": { "type": "boolean" },
+    "wall_s": { "type": "number", "minimum": 0 },
+    "human_review_minutes": { "type": "number", "minimum": 0 },
+    "exit_code": {
+      "type": "integer",
+      "enum": [0, 10, 20, 30, 40, 50, 60]
+    },
+    "trust": { "$ref": "cortex-kernel.schema.json#/$defs/trust_level" },
+    "trust_domain": { "$ref": "cortex-kernel.schema.json#/$defs/trust_domain" },
+    "assurance_level": { "$ref": "cortex-kernel.schema.json#/$defs/assurance_level" },
+    "strategy_sha256": { "type": "string", "pattern": "\\S" },
+    "eval_split_id": { "type": "string", "pattern": "\\S" },
+    "budget_ref": { "type": "string", "pattern": "\\S" },
+    "approval_ref": { "type": ["string", "null"] },
+    "facets": {
+      "type": "object",
+      "additionalProperties": true,
+      "default": {}
+    }
+  },
+  "additionalProperties": false
+}

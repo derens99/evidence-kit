@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evidence-kit.local/schemas/policy.schema.json",
+  "title": "evidence-kit policy.toml schema v0.1",
+  "type": "object",
+  "required": ["schema_version"],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "profile": { "type": "string" },
+    "test_argv": { "type": "array", "items": { "type": "string" } },
+    "sandbox": {
+      "type": "object",
+      "properties": {
+        "backend": {
+          "enum": ["nono", "srt", "seatbelt", "apple_container", "firecracker", "none"]
+        },
+        "allow_unsafe_no_sandbox": { "type": "boolean" },
+        "fail_on_missing_cgroups": { "type": "boolean" },
+        "microvm": {
+          "type": "object",
+          "properties": {
+            "image": { "type": "string", "minLength": 1 },
+            "kernel_image": { "type": "string", "minLength": 1 },
+            "rootfs_image": { "type": "string", "minLength": 1 },
+            "vcpu_count": { "type": "integer", "minimum": 1, "maximum": 64 },
+            "mem_mib": { "type": "integer", "minimum": 128, "maximum": 65536 }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "backend": { "const": "none" } },
+            "required": ["backend"]
+          },
+          "then": {
+            "properties": { "allow_unsafe_no_sandbox": { "const": true } },
+            "required": ["allow_unsafe_no_sandbox"]
+          }
+        },
+        {
+          "if": {
+            "properties": { "backend": { "const": "apple_container" } },
+            "required": ["backend"]
+          },
+          "then": {
+            "required": ["microvm"],
+            "properties": {
+              "microvm": { "required": ["image"] }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "backend": { "const": "firecracker" } },
+            "required": ["backend"]
+          },
+          "then": {
+            "required": ["microvm"],
+            "properties": {
+              "microvm": { "required": ["kernel_image", "rootfs_image"] }
+            }
+          }
+        }
+      ]
+    },
+    "fs": {
+      "type": "object",
+      "properties": {
+        "read_only_subroots": { "type": "array", "items": { "type": "string" } },
+        "writable_overlays": { "type": "array", "items": { "type": "string" } },
+        "forbidden_dotfiles": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "env": {
+      "type": "object",
+      "properties": {
+        "allow": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "network": {
+      "type": "object",
+      "properties": {
+        "worker_egress": { "enum": ["deny", "allow"] },
+        "allow_loopback_wildcard": { "const": false },
+        "online_fetcher_hosts": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "model_egress": {
+      "type": "object",
+      "properties": {
+        "allow_external_llm": { "type": "boolean" },
+        "allowed_providers": { "type": "array", "items": { "type": "string" } },
+        "redact_secrets": { "type": "boolean" },
+        "max_prompt_bytes": { "type": "integer", "minimum": 1 },
+        "deny_paths": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "properties": {
+        "tier0_timeout_s": { "type": "integer", "minimum": 1 },
+        "tier1_timeout_s": { "type": "integer", "minimum": 1 },
+        "tier2_timeout_s": { "type": "integer", "minimum": 1 },
+        "max_retries": { "type": "integer", "minimum": 0 },
+        "max_mutants": { "type": "integer", "minimum": 0 },
+        "pbt_seed_timeout_s": { "type": "integer", "minimum": 1 },
+        "max_total_usd": { "type": "number", "minimum": 0 },
+        "max_artifact_bytes": { "type": "integer", "minimum": 1024 }
+      }
+    },
+    "required_checks": {
+      "type": "object",
+      "properties": {
+        "tier0_harness_diff": { "type": "boolean" },
+        "tier0_secret_diff": { "type": "boolean" },
+        "tier0_lockfile_diff": { "type": "boolean" },
+        "tier1_repro": { "type": "boolean" },
+        "tier1_affected_tests": { "type": "boolean" },
+        "tier2_mutation": { "type": "boolean" },
+        "tier2_sast_codeql": { "type": "boolean" },
+        "tier2_live_registry": { "type": "boolean" }
+      }
+    },
+    "harness": {
+      "type": "object",
+      "properties": {
+        "use_default_globs": { "type": "boolean" },
+        "extra_globs": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}
